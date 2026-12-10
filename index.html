@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Studio Lighting Sandbox | Ajith.Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body class="min-h-screen bg-[#07070e] text-slate-100 antialiased">
+  <header class="border-b border-white/10 bg-black/40 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+      <div>
+        <p class="font-mono text-[11px] uppercase tracking-[0.25em] text-sky-400">Ajith.Studio Lab</p>
+        <h1 class="text-lg font-bold">Three-Point Studio Lighting Rig</h1>
+      </div>
+      <a href="https://ajithdv.github.io/portfolio/" class="rounded-full border border-white/15 px-4 py-1.5 font-mono text-xs text-slate-300 transition hover:border-violet-400 hover:text-white">Portfolio &rarr;</a>
+    </div>
+  </header>
+
+  <main class="mx-auto grid max-w-6xl gap-6 px-4 py-8 lg:grid-cols-12">
+    <section class="space-y-5 rounded-3xl border border-white/10 bg-white/[0.03] p-6 lg:col-span-4">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-wider text-slate-400">Subject Mesh</p>
+        <div class="mt-2 grid grid-cols-3 gap-2 text-xs">
+          <button type="button" data-mesh="torus" class="mesh-btn rounded-xl bg-violet-600 px-2 py-2 font-semibold">Torus Knot</button>
+          <button type="button" data-mesh="ico" class="mesh-btn rounded-xl bg-white/10 px-2 py-2 font-semibold text-slate-300">Sculpture</button>
+          <button type="button" data-mesh="sphere" class="mesh-btn rounded-xl bg-white/10 px-2 py-2 font-semibold text-slate-300">Chrome Orb</button>
+        </div>
+      </div>
+
+      <div class="space-y-4 font-mono text-xs">
+        <div class="rounded-2xl border border-white/10 bg-black/30 p-3.5">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-white">Key Light</span>
+            <input id="key-color" type="color" value="#ffffff" class="h-6 w-9 cursor-pointer bg-transparent" />
+          </div>
+          <label class="mt-2 block text-[11px] text-slate-400">Intensity</label>
+          <input id="key-int" type="range" min="0" max="6" step="0.1" value="3.0" class="w-full accent-white" />
+          <label class="mt-1 block text-[11px] text-slate-400">Angle</label>
+          <input id="key-ang" type="range" min="-180" max="180" value="45" class="w-full accent-white" />
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-black/30 p-3.5">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-sky-400">Fill Light</span>
+            <input id="fill-color" type="color" value="#38bdf8" class="h-6 w-9 cursor-pointer bg-transparent" />
+          </div>
+          <label class="mt-2 block text-[11px] text-slate-400">Intensity</label>
+          <input id="fill-int" type="range" min="0" max="5" step="0.1" value="1.5" class="w-full accent-sky-400" />
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-black/30 p-3.5">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-violet-400">Rim / Back Light</span>
+            <input id="rim-color" type="color" value="#8b5cf6" class="h-6 w-9 cursor-pointer bg-transparent" />
+          </div>
+          <label class="mt-2 block text-[11px] text-slate-400">Intensity</label>
+          <input id="rim-int" type="range" min="0" max="8" step="0.1" value="4.2" class="w-full accent-violet-500" />
+        </div>
+      </div>
+
+      <button id="preset-cyber" type="button" class="w-full rounded-xl border border-white/15 bg-white/5 py-2.5 font-mono text-xs uppercase tracking-wider text-slate-200 hover:border-rose-400">Apply Neon Studio Gel Preset</button>
+    </section>
+
+    <section class="relative overflow-hidden rounded-3xl border border-white/10 bg-[#05050a] lg:col-span-8">
+      <div id="stage-wrap" class="h-[480px] w-full sm:h-[560px]"></div>
+      <span class="pointer-events-none absolute bottom-4 left-4 rounded-full bg-black/60 px-3 py-1 font-mono text-[11px] text-slate-300 backdrop-blur">Drag to orbit · Scroll to zoom</span>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const wrap = document.getElementById('stage-wrap');
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    wrap.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x05050a);
+
+    const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+    camera.position.set(0, 1.8, 5.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(18, 18),
+      new THREE.MeshStandardMaterial({ color: 0x0b0b14, roughness: 0.75, metalness: 0.2 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -1.35;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const subjectMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.55, roughness: 0.22 });
+    const meshes = {
+      torus: new THREE.Mesh(new THREE.TorusKnotGeometry(0.8, 0.28, 140, 24), subjectMat),
+      ico: new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 1), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.35, roughness: 0.35, flatShading: true })),
+      sphere: new THREE.Mesh(new THREE.SphereGeometry(1.05, 48, 32), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.1 })),
+    };
+
+    Object.entries(meshes).forEach(([key, m]) => {
+      m.castShadow = true;
+      m.visible = key === 'torus';
+      scene.add(m);
+    });
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.15));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 3.0);
+    keyLight.position.set(3.5, 4, 3.5);
+    keyLight.castShadow = true;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0x38bdf8, 1.5);
+    fillLight.position.set(-4, 1.5, 2.5);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.SpotLight(0x8b5cf6, 40, 20, Math.PI / 4, 0.5, 1);
+    rimLight.position.set(0, 3.5, -4);
+    scene.add(rimLight);
+
+    const updateLights = () => {
+      keyLight.color.set(document.getElementById('key-color').value);
+      keyLight.intensity = Number(document.getElementById('key-int').value);
+      const rad = (Number(document.getElementById('key-ang').value) * Math.PI) / 180;
+      keyLight.position.x = Math.sin(rad) * 5;
+      keyLight.position.z = Math.cos(rad) * 5;
+
+      fillLight.color.set(document.getElementById('fill-color').value);
+      fillLight.intensity = Number(document.getElementById('fill-int').value);
+
+      rimLight.color.set(document.getElementById('rim-color').value);
+      rimLight.intensity = Number(document.getElementById('rim-int').value) * 10;
+    };
+
+    ['key-color', 'key-int', 'key-ang', 'fill-color', 'fill-int', 'rim-color', 'rim-int'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', updateLights);
+    });
+
+    document.querySelectorAll('.mesh-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mesh-btn').forEach((b) => {
+          b.className = 'mesh-btn rounded-xl bg-white/10 px-2 py-2 font-semibold text-slate-300';
+        });
+        btn.className = 'mesh-btn rounded-xl bg-violet-600 px-2 py-2 font-semibold text-white';
+        Object.entries(meshes).forEach(([k, m]) => { m.visible = k === btn.dataset.mesh; });
+      });
+    });
+
+    document.getElementById('preset-cyber').addEventListener('click', () => {
+      document.getElementById('key-color').value = '#f43f5e';
+      document.getElementById('fill-color').value = '#38bdf8';
+      document.getElementById('rim-color').value = '#a78bfa';
+      document.getElementById('key-int').value = '3.6';
+      document.getElementById('fill-int').value = '2.2';
+      document.getElementById('rim-int').value = '5.5';
+      updateLights();
+    });
+
+    const timer = new THREE.Timer();
+    timer.connect(document);
+
+    renderer.setAnimationLoop(() => {
+      timer.update();
+      const d = timer.getDelta();
+      Object.values(meshes).forEach((m) => { if (m.visible) m.rotation.y += d * 0.4; });
+      controls.update();
+      renderer.render(scene, camera);
+    });
+
+    new ResizeObserver(() => {
+      const w = wrap.clientWidth;
+      const h = Math.max(wrap.clientHeight, 1);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }).observe(wrap);
+  </script>
+</body>
+</html>
